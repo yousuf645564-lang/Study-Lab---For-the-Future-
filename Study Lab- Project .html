@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Study Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#EEF1FB;--card:#fff;--ink:#12163A;--mute:#5a6088;--line:#d6dbf2;--acc:#5B4BFF;--on:#fff;--ok:#12a86f;--bad:#e5484d;--glow:rgba(91,75,255,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1630;--card:#17213f;--ink:#EEF1FF;--mute:#9aa4d0;--line:#2a3763;--acc:#FFD23F;--on:#14172e;--ok:#3fe0a5;--bad:#ff7a7f;--glow:rgba(255,210,63,.16)}}
+:root[data-theme="dark"]{--bg:#0E1630;--card:#17213f;--ink:#EEF1FF;--mute:#9aa4d0;--line:#2a3763;--acc:#FFD23F;--on:#14172e;--ok:#3fe0a5;--bad:#ff7a7f;--glow:rgba(255,210,63,.16)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1,h2,h3{font-family:'Bricolage Grotesque',Inter,sans-serif;margin:0;line-height:1.1}
+.wrap{max-width:860px;margin:0 auto;padding:22px 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.logo{font:800 28px 'Bricolage Grotesque',sans-serif;letter-spacing:-.5px}
+.logo span{background:var(--acc);color:var(--on);padding:0 8px;border-radius:8px;display:inline-block;transform:rotate(-3deg)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:22px}
+nav button{flex:1;white-space:nowrap;border:0;background:none;color:var(--mute);font:600 14px Inter;padding:10px 14px;border-radius:11px;cursor:pointer;transition:.25s}
+nav button:hover{color:var(--ink)}
+nav button.on{background:var(--acc);color:var(--on);box-shadow:0 6px 18px var(--glow)}
+section{display:none}section.on{display:block;animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.lead{color:var(--mute);margin:6px 0 16px}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:26px 16px;text-align:center;cursor:pointer;transition:.25s;background:var(--card)}
+.drop:hover,.drop.over{border-color:var(--acc);transform:scale(1.01);box-shadow:0 0 0 6px var(--glow)}
+.drop b{display:block;font-size:17px}.drop small{color:var(--mute)}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--card);border:1px solid var(--line);padding:4px 11px;border-radius:99px;font-size:13px;animation:pop .3s}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:12px;resize:vertical;margin-bottom:10px}
+textarea:focus{outline:2px solid var(--acc)}
+.btn{border:0;background:var(--acc);color:var(--on);font:700 15px Inter;padding:12px 22px;border-radius:12px;cursor:pointer;transition:.2s;margin-top:8px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px var(--glow)}.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:wait;transform:none}
+button:focus-visible,.drop:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.load{display:none;text-align:center;padding:30px}
+.load.on{display:block}
+.orb{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--acc);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{color:var(--bad);margin-top:10px}
+.out{margin-top:22px}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.topic{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:99px;cursor:pointer;font:600 13px Inter;transition:.2s}
+.topic.on,.topic:hover{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 18px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:12px}
+.q{font:700 21px/1.3 'Bricolage Grotesque',sans-serif;margin:6px 0 16px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);color:var(--ink);font:500 15px Inter;padding:13px 15px;border-radius:13px;margin-bottom:9px;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--acc);transform:translateX(6px)}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent);animation:pulse .5s}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent);animation:shake .4s}
+@keyframes pulse{50%{transform:scale(1.03)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.why{display:none;margin-top:10px;padding:12px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 12px 12px 0}
+.why.on{display:block;animation:in .3s}
+.tag{font-size:12px;color:var(--mute);font-weight:600}
+.ring{width:150px;height:150px;margin:10px auto;display:block}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .v{stroke:var(--acc);stroke-dasharray:377;stroke-dashoffset:377;transition:stroke-dashoffset 1.2s ease;transform:rotate(-90deg);transform-origin:center}
+.steps{position:relative;margin-left:16px;padding-left:26px;border-left:3px solid var(--line)}
+.step{position:relative;opacity:0;transform:translateX(-20px);transition:.6s cubic-bezier(.2,1.2,.4,1)}
+.step.show{opacity:1;transform:none}
+.step::before{content:attr(data-n);position:absolute;left:-46px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--on);font:800 14px 'Bricolage Grotesque';display:grid;place-items:center;box-shadow:0 0 0 6px var(--glow)}
+.fx{font:600 17px ui-monospace,Menlo,monospace;background:var(--bg);padding:8px 12px;border-radius:10px;margin-top:8px;overflow-x:auto;white-space:pre}
+.final{background:var(--acc);color:var(--on);border-radius:18px;padding:18px;font-weight:600;opacity:0;transition:.6s}.final.show{opacity:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.flip{perspective:900px;height:150px;cursor:pointer;border:0;background:none;padding:0;color:inherit;font:inherit}
+.flip>div{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.f>div{transform:rotateY(180deg)}
+.flip p{position:absolute;inset:0;margin:0;backface-visibility:hidden;display:grid;place-items:center;text-align:center;padding:14px;border-radius:16px;font-weight:600;border:1px solid var(--line);background:var(--card)}
+.flip p+p{transform:rotateY(180deg);background:var(--acc);color:var(--on)}
+ul.pts{padding:0;list-style:none;margin:0}
+ul.pts li{padding:10px 12px 10px 38px;position:relative;border-bottom:1px solid var(--line);cursor:pointer;transition:.2s}
+ul.pts li::before{content:"";position:absolute;left:8px;top:13px;width:18px;height:18px;border:2px solid var(--acc);border-radius:6px;transition:.2s}
+ul.pts li.d{opacity:.45;text-decoration:line-through}ul.pts li.d::before{background:var(--acc)}
+h2{margin:22px 0 10px;font-size:22px}
+#prof{margin-bottom:18px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row input,.row select,.tb input[type=text]{padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}.row input[type=number]{width:70px}.row input[type=text]{flex:1;min-width:160px}
+.frow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.tb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px;align-items:center}.tb button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 11px;border-radius:9px;font:600 13px Inter;cursor:pointer}.tb button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.cv{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}.cv canvas{display:block;width:100%;height:auto}.cv .pv{position:absolute;inset:0;touch-action:none;cursor:crosshair}.cv.grid{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:20px 20px}.proto{position:absolute;left:20px;top:150px;cursor:move;color:var(--ink);transform-origin:50% 94%;touch-action:none}.proto[hidden],.tb [hidden]{display:none}
+.chip .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:17px;line-height:1;margin-left:6px;padding:0 2px}.chip .x:hover{color:var(--bad)}.qc label{font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}
+header{flex-wrap:wrap}.tm{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 10px}.tm b{font:800 18px 'Bricolage Grotesque',sans-serif;min-width:52px}.tm .btn{margin:0;padding:5px 10px;font-size:13px}.dlk{margin-top:18px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+<header><div class="logo">Study <span>Lab</span></div><span class="tag" id="xp"></span><div class="tm" id="tm"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="tr" cx="18" cy="18" r="15" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="0" transform="rotate(-90 18 18)" style="transition:stroke-dashoffset 1s linear"/></svg><b id="tt">25:00</b><small id="tl" class="tag">Focus</small><button id="ts" class="btn ghost">Start</button><button id="tx" class="btn ghost">Reset</button></div><button class="btn ghost" id="theme" style="margin:0" aria-label="Toggle theme">Theme</button></header>
+<nav id="nav">
+<button data-t="quiz" class="on">Quiz me</button><button data-t="explain">Explain it</button><button data-t="notes">Key points</button><button data-t="solve">Solve homework</button><button data-t="qp">Question paper</button><button data-t="paper">Library and exam</button></nav><div id="prof" class="card"></div>
+
+<section id="quiz" class="on"><h2 style="margin-top:0">Turn your revision into a quiz</h2>
+<p class="lead">Upload a revision sheet, homework or notes. I find the topics, then quiz you on them.</p>
+<div class="slot"></div><button class="btn go">Scan and make quiz</button><div class="load"><div class="orb"></div><div class="lm"></div></div><div class="err"></div><div class="out"></div></section>
+
+<section id="explain"><h2 style="margin-top:0">Explain a question</h2>
+<p class="lead">Type a question, add a photo of it, or both. You get an animated step-by-step walkthrough.</p>
+<textarea id="eq" placeholder="Type your question here…"></textarea><div class="slot"></div><button class="btn go">Explain step by step</button><div class="load"><div class="orb"></div><div class="lm"></div></div><div class="err"></div><div class="out"></div></section>
+
+<section id="notes"><h2 style="margin-top:0">Pull out what matters</h2>
+<p class="lead">Upload your material and get the key points, formulas and flip cards to memorise.</p>
+<div class="slot"></div><button class="btn go">Extract key points</button><div class="load"><div class="orb"></div><div class="lm"></div></div><div class="err"></div><div class="out"></div></section>
+
+<section id="solve"><h2 style="margin-top:0">Solve my homework</h2>
+<p class="lead">Upload the homework (photos, PDF or text). You get worked solutions and a downloadable PDF.</p>
+<div class="slot"></div><button class="btn go">Solve it</button><div class="load"><div class="orb"></div><div class="lm"></div></div><div class="err"></div><div class="out"></div></section>
+<section id="qp"><h2 style="margin-top:0">Question paper</h2><p class="lead">Upload a question paper (PDF, photos, Word, PowerPoint or text). Every question is listed in an interface where you can answer, draw, check answers and get explanations.</p><div class="slot"></div><button class="btn go">List all questions</button><div class="load"><div class="orb"></div><div class="lm"></div></div><div class="err"></div><div class="out"></div></section>
+<section id="paper"><h2 style="margin-top:0">Library and exam paper</h2><p class="lead">Save up to 1 GB of notes, textbooks and past papers. Study Lab reads and learns them, then writes exam papers with multiple choice, written explanations and drawing questions.</p>
+<div class="drop" id="ld" tabindex="0" role="button"><b>Drop files or tap to add to your library</b><small>PDF, Word, PowerPoint, photos, text. Up to 1 GB in total.</small><input id="li" type="file" hidden multiple accept="image/*,.pdf,.txt,.md,.docx,.pptx"></div>
+<div class="bar" id="meter" style="margin-bottom:6px"><i></i></div><div class="tag" id="mtxt"></div><div class="tag" id="lst"></div><div class="err" id="lerr"></div>
+<button class="btn" id="study">Study new files</button> <button class="btn ghost" id="lclr">Remove everything</button><div id="flist"></div>
+<h2>Make an exam paper</h2><textarea id="pf" style="min-height:50px" placeholder="Topic or chapter to focus on (leave empty to mix everything)"></textarea>
+<div class="row"><label>Multiple choice <input id="nm" type="number" value="8" min="0" max="20"></label><label>Written <input id="nw" type="number" value="3" min="0" max="8"></label><label>Drawing <input id="nd" type="number" value="2" min="0" max="5"></label></div>
+<button class="btn" id="pg2">Generate exam paper</button><div class="load" id="pl"><div class="orb"></div>Writing your paper…</div><div class="err" id="perr"></div><div class="out" id="pout"></div></section>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+$('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark'};
+$('#nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));e.target.classList.add('on');$('#'+t).classList.add('on')};
+
+const apiKey = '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';
+
+async function callGroq(parts, requireJson = false) {
+  const url = `https://api.groq.com/openai/v1/chat/completions`;
+  let textPrompt = '';
+  let contentArray = [];
+  for (const p of parts) {
+    if (p.text) {
+      textPrompt += p.text + '\n';
+      contentArray.push({ type: 'text', text: p.text });
+    } else if (p.inlineData) {
+      contentArray.push({
+        type: 'image_url',
+        image_url: { url: `data:${p.inlineData.mimeType};base64,${p.inlineData.data}` }
+      });
+    }
+  }
+
+  const userContent = contentArray.length === 1 && contentArray[0].type === 'text' ? textPrompt : contentArray;
+  const payload = {
+    model: 'qwen/qwen3.8-27b',
+    messages: [{ role: 'user', content: userContent }]
+  };
+  if (requireJson) {
+    payload.response_format = { type: "json_object" };
+  }
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`
+    },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error?.message || `API Error (${res.status})`);
+  }
+  const text = data.choices?.[0]?.message?.content || '';
+  if (!text) throw new Error('No response returned from Groq.');
+  return text;
+}
+
+const store={};
+document.querySelectorAll('section:not(#paper)').forEach(sec=>{
+ const st=store[sec.id]={text:'',imgs:[],warn:''};
+ const d=document.createElement('div');d.innerHTML='<div class="drop" tabindex="0" role="button"><b>Drop files here or tap to upload</b><small>Photos, PDF, .txt</small><input type="file" hidden multiple accept="image/*,.pdf,.txt,.md,.docx,.pptx"></div><div class="files"></div>';
+ $('.slot',sec).append(...d.children);
+ const dz=$('.drop',sec),inp=$('input',sec),fl=$('.files',sec);
+ const add=async fs=>{for(const f of [...fs]){const c=document.createElement('span');c.className='chip';c.textContent=(f.name||'photo')+' · reading…';fl.append(c);st.pend=(st.pend||Promise.resolve()).then(async()=>{c.textContent=(f.name||'photo')+' · '+await extractInto(f,st);const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Remove '+(f.name||'photo'));x.onclick=()=>{st.items=(st.items||[]).filter(i=>i.f!==f);st.text=st.items.map(i=>i.r.text).join('\n');st.imgs=st.items.flatMap(i=>i.r.imgs);c.remove()};c.append(x)})}await st.pend};
+ dz.onclick=()=>inp.click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+ inp.onchange=()=>add(inp.files);
+ dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
+ dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');add(e.dataTransfer.files)};
+ $('.go',sec).onclick=()=>RUN[sec.id](sec,st);
+});
+
+const MSG=['Reading your material…','Spotting the topics…','Working it out…','Almost there…'];
+async function fileToGenerativePart(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve({
+      inlineData: { data: reader.result.split(',')[1], mimeType: file.type || 'image/jpeg' }
+    });
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function ask(sec,st,prompt,extra=''){
+ const b=$('.go',sec),L=$('.load',sec),E=$('.err',sec),O=$('.out',sec);E.textContent='';await st.pend;
+ if(!st.text.trim()&&!st.imgs.length&&!extra&&!(sec.id==='quiz'&&prof.subjects)){E.textContent=st.warn||'Add a file or a photo first.';return null}
+
+ b.disabled=true;O.innerHTML='';L.classList.add('on');let i=0;const m=$('.lm',L);m.textContent=MSG[0];const tm=setInterval(()=>m.textContent=MSG[++i%MSG.length],2500);
+ try{
+  const body=prompt+profLine()+'\n\n'+(extra?'QUESTION:\n'+extra+'\n\n':'')+(st.text?'DOCUMENT TEXT:\n'+st.text.slice(0,30000):'')+'\nReply with valid JSON only. Write maths in plain text (x^2, sqrt(x), a/b).';
+  const parts = [{ text: body }];
+  for (const img of st.imgs.slice(0,6)) {
+    parts.push(await fileToGenerativePart(img));
+  }
+  const text = await callGroq(parts, true);
+  return JSON.parse(text);
+ }catch(e){
+  E.textContent='Error: '+(e.message||'Something went wrong. Try again.');
+  return null;
+ }finally{
+  clearInterval(tm);L.classList.remove('on');b.disabled=false;
+ }
+}
+
+const RUN={};
+/* QUIZ */
+RUN.quiz=async(sec,st)=>{
+ const r=await ask(sec,st,'Scan this revision material. Identify its main topics, then write 10 multiple-choice questions covering them. If the material already contains questions, base most questions on those. JSON format required: {"topics":[{"name":"","summary":"one line"}],"questions":[{"topic":"","q":"","options":["","","",""],"answer":0,"why":"short explanation"}]} where answer is the index of the correct option.');
+ if(!r||!r.questions?.length)return;
+ const O=$('.out',sec);let cur='All',list=r.questions,i=0,score=0;
+ const topicsHtml=['All',...r.topics.map(t=>t.name)].map(t=>`<button class="topic${t==='All'?' on':''}">${esc(t)}</button>`).join('');
+ O.innerHTML=`<h2 style="margin-top:0">Topics found</h2><div class="topics">${topicsHtml}</div><div class="lead">${r.topics.map(t=>esc(t.name)+': '+esc(t.summary)).join(' · ')}</div><div class="bar"><i></i></div><div class="qa"></div>`;
+ const qa=$('.qa',O),bar=$('.bar i',O);
+ const start=()=>{list=cur==='All'?r.questions:r.questions.filter(q=>q.topic===cur);if(!list.length)list=r.questions;i=0;score=0;show()};
+ $('.topics',O).onclick=e=>{if(!e.target.classList.contains('topic'))return;document.querySelectorAll('.topic',O).forEach(x=>x.classList.remove('on'));e.target.classList.add('on');cur=e.target.textContent;start()};
+ function show(){
+  bar.style.width=(i/list.length*100)+'%';
+  if(i>=list.length){const p=score/list.length;qa.innerHTML=`<div class="card" style="text-align:center"><svg class="ring" viewBox="0 0 140 140"><circle cx="70" cy="70" r="60" stroke="var(--line)"/><circle class="v" cx="70" cy="70" r="60"/></svg><h2 style="margin:0">${score} / ${list.length}</h2><p class="lead">${p>=.8?'Excellent. You know this.':p>=.5?'Good start. Review the misses.':'Keep going. Try again after reading the key points.'}</p><button class="btn again">Try again</button></div>`;
+   requestAnimationFrame(()=>setTimeout(()=>$('.v',qa).style.strokeDashoffset=377*(1-p),50));$('.again',qa).onclick=start;return}
+  const q=list[i];
+  qa.innerHTML=`<div class="card"><span class="tag">${esc(q.topic)} · question ${i+1} of ${list.length}</span><div class="q">${esc(q.q)}</div>${q.options.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}<div class="why"><b></b> ${esc(q.why)}<br><button class="btn ghost ex">Explain this more</button> <button class="btn nx">Next</button></div></div>`;
+  qa.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=k===q.answer;qa.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add(ok?'good':'bad');if(!ok)qa.querySelectorAll('.opt')[q.answer].classList.add('good');if(ok)score++;const w=$('.why',qa);$('b',w).textContent=ok?'Correct.':'Not quite.';w.classList.add('on')});
+  qa.addEventListener('click',e=>{if(e.target.classList.contains('nx')){i++;show()}if(e.target.classList.contains('ex')){$('#eq').value=q.q+'\n'+q.options.join(' / ');document.querySelector('[data-t=explain]').click();RUN.explain($('#explain'),store.explain)}},{once:true});
+ }
+ start();
+};
+/* EXPLAIN */
+RUN.explain=async(sec,st)=>{
+ const q=$('#eq').value.trim();
+ const r=await ask(sec,st,'Explain the question (given as text and/or in the attached photos) to a student, step by step, simply. JSON format required: {"title":"","steps":[{"title":"","body":"","formula":"optional"}],"answer":"final answer","tip":"one memory tip"}',q);
+ if(!r||!r.steps)return;
+ const O=$('.out',sec);
+ O.innerHTML=`<h2 style="margin-top:0">${esc(r.title)}</h2><div class="steps">${r.steps.map((s,k)=>`<div class="step card" data-n="${k+1}"><h3>${esc(s.title)}</h3><p style="margin:6px 0 0">${esc(s.body)}</p>${s.formula?`<div class="fx">${esc(s.formula)}</div>`:''}</div>`).join('')}</div><div class="final"><b>Answer:</b> ${esc(r.answer)}<br><small>Tip: ${esc(r.tip)}</small></div><button class="btn ghost replay">Replay animation</button>`;
+ const play=()=>{const ss=[...O.querySelectorAll('.step'),$('.final',O)];ss.forEach(x=>x.classList.remove('show'));ss.forEach((x,k)=>setTimeout(()=>{x.classList.add('show');x.scrollIntoView({behavior:'smooth',block:'nearest'})},300+k*1100))};
+ $('.replay',O).onclick=play;play();
+};
+/* NOTES */
+RUN.notes=async(sec,st)=>{
+ const r=await ask(sec,st,'Extract what a student must remember from this material. JSON format required: {"points":["most important points, max 12"],"formulas":[{"name":"","formula":"","use":"when to use it"}],"memorize":[{"front":"term or prompt","back":"definition or answer"}]} Give 8-12 memorize cards. Use empty arrays if nothing fits.');
+ if(!r)return;
+ const O=$('.out',sec);
+ O.innerHTML=`<h2 style="margin-top:0">Key points</h2><ul class="pts">${(r.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${r.formulas?.length?`<h2>Formulas</h2>`+r.formulas.map(f=>`<div class="card"><b>${esc(f.name)}</b><div class="fx">${esc(f.formula)}</div><small class="tag">${esc(f.use)}</small></div>`).join(''):''}<h2>Memorise (tap to flip)</h2><div class="grid">${(r.memorize||[]).map(m=>`<button class="flip"><div><p>${esc(m.front)}</p><p>${esc(m.back)}</p></div></button>`).join('')}</div>`;
+ window.lastNotes=r;O.insertAdjacentHTML('beforeend','<button class="btn dlk">Download as PDF</button>');O.onclick=e=>{if(e.target.classList.contains('dlk'))dlNotes();const li=e.target.closest('li');if(li)li.classList.toggle('d');const f=e.target.closest('.flip');if(f)f.classList.toggle('f')};
+};
+/* SOLVE */
+RUN.solve=async(sec,st)=>{
+ const r=await ask(sec,st,'Solve every homework question in the material. Keep the full original question text intact. Show clear working, one short sentence per step. JSON format required: {"title":"","solutions":[{"n":"1","question":"full original question text","steps":["each step"],"answer":""}]}');
+ if(!r||!r.solutions?.length)return;
+ const O=$('.out',sec);
+ O.innerHTML=`<h2 style="margin-top:0">${esc(r.title||'Solutions')}</h2>`+r.solutions.map(s=>`<div class="card"><span class="tag">Question ${esc(s.n)}</span><div class="q" style="font-size:18px">${esc(s.question)}</div><ol>${(s.steps||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><b>Answer: ${esc(s.answer)}</b></div>`).join('')+'<button class="btn dl">Download PDF</button><div class="err pe"></div>';
+ $('.dl',O).onclick=async()=>{
+  const pe=$('.pe',O);pe.textContent='';
+  try{
+   const {jsPDF}=window.jspdf,d=new jsPDF(),W=180;let y=20;
+   const clean=t=>String(t??'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7E\n]/g,' ');
+   const line=(t,sz,b)=>{d.setFontSize(sz);d.setFont('helvetica',b?'bold':'normal');for(const l of d.splitTextToSize(clean(t),W)){if(y>280){d.addPage();y=20}d.text(l,15,y);y+=sz*.5+1.5}};
+   line(r.title||'Homework solutions',18,1);y+=4;
+   r.solutions.forEach(s=>{line('Q'+s.n+'. '+s.question,12,1);(s.steps||[]).forEach((x,k)=>line((k+1)+') '+x,11));line('Answer: '+s.answer,12,1);y+=6});
+   d.save('homework-solutions.pdf');
+  }catch(e){pe.textContent='Could not create the PDF. '+(e.message||'')}
+ };
+};
+/* ---- reading, JSON, profile ---- */
+async function extractText(f,max=60){let text='',imgs=[];
+ if(f.type.startsWith('image/'))imgs.push(f);
+ else if(/\.pdf$/i.test(f.name)){const p=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,N=Math.min(p.numPages,max);for(let i=1;i<=N;i++){const pg=await p.getPage(i);text+=(await pg.getTextContent()).items.map(x=>x.str).join(' ')+'\n'}
+  if(text.replace(/\s/g,'').length<150*Math.min(N,3))for(let i=1;i<=Math.min(N,6);i++){const pg=await p.getPage(i),v=pg.getViewport({scale:1.3}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;imgs.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.8)))}}
+ else if(/\.(docx|pptx)$/i.test(f.name)){const z=await JSZip.loadAsync(f),ks=Object.keys(z.files).filter(k=>f.name.endsWith('docx')?k==='word/document.xml':/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));for(const k of ks)text+=(await z.file(k).async('string')).replace(/<\/(w:p|a:p)>/g,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')+'\n'}
+ else{text=await f.text();if(text.slice(0,2000).includes('\u0000'))text=''}
+ return{text,imgs}}
+async function extractInto(f,st){try{const r=await extractText(f);st.text+=r.text+'\n';st.imgs.push(...r.imgs);(st.items=st.items||[]).push({f,r});const n=r.text.trim().length;return n?n.toLocaleString()+' characters read':r.imgs.length?r.imgs.length+' image(s) read':'nothing readable. Try PDF, photo, .docx, .pptx or .txt'}catch(e){return'could not read ('+(e.message||'error')+')'}}
+let prof={};try{prof=JSON.parse(localStorage.getItem('sl_prof')||'{}')}catch(e){}
+const profLine=()=>prof.grade||prof.subjects?`\nStudent profile: ${prof.grade||'level unknown'}; subjects: ${prof.subjects||'unspecified'}. Match difficulty, vocabulary and examples to this level. If no material is attached, base your answer on these subjects.`:'';
+function drawProf(){const el=$('#prof');if(prof.grade&&!prof.edit){el.innerHTML=`<b>${esc(prof.grade)}</b> · ${esc(prof.subjects||'all subjects')} <button class="btn ghost" id="pe" style="margin:0 0 0 8px;padding:6px 12px">Edit</button>`;$('#pe').onclick=()=>{prof.edit=1;drawProf()}}
+ else{const gs=['Primary','Grade 6','Grade 7','Grade 8','Grade 9','Grade 10','Grade 11','Grade 12','University'];el.innerHTML=`<b>Personalise Study Lab</b><div class="row"><select id="pg" aria-label="Grade">${gs.map(g=>`<option${g===prof.grade?' selected':''}>${g}</option>`).join('')}</select><input type="text" id="ps" placeholder="Subjects, e.g. Maths, Physics" value="${esc(prof.subjects||'')}"><button class="btn" id="pb" style="margin:0">Save</button></div>`;$('#pb').onclick=()=>{prof={grade:$('#pg').value,subjects:$('#ps').value.trim()};try{localStorage.setItem('sl_prof',JSON.stringify(prof))}catch(e){}drawProf()}}}
+drawProf();
+/* ---- library ---- */
+const idb=new Promise((res,rej)=>{try{const r=indexedDB.open('studylab',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const tx=async(m,fn)=>{const db=await idb;return new Promise((res,rej)=>{const t=db.transaction('f',m),q=fn(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const lib={recs:[]},GB=1073741824,used=()=>lib.recs.reduce((a,r)=>a+r.size,0);
+function libDraw(){$('#meter i').style.width=Math.min(100,used()/GB*100)+'%';$('#mtxt').textContent=(used()/1048576).toFixed(1)+' MB of 1 GB · '+lib.recs.length+' files · '+lib.recs.filter(r=>r.digest).length+' studied';$('#flist').innerHTML=lib.recs.map(r=>`<div class="frow"><span>${esc(r.name)} <small class="tag">${(r.size/1048576).toFixed(1)} MB · ${r.digest?'studied':'saved'}</small></span><button class="btn ghost" data-del="${esc(r.id)}" style="margin:0;padding:4px 10px">Remove</button></div>`).join('')}
+(async()=>{try{lib.recs=await tx('readonly',s=>s.getAll())||[];navigator.storage?.persist?.()}catch(e){$('#lerr').textContent='Saving is blocked here, so your library will not be kept after you close the page.'}libDraw()})();
+async function libAdd(files){const E=$('#lerr');E.textContent='';let i=0;files=[...files];for(const f of files){$('#lst').textContent=`Reading ${++i} of ${files.length}: ${f.name}`;if(used()+f.size>GB){E.textContent='1 GB limit reached. Remove some files first.';break}
+ try{const r=await extractText(f,300),rec={id:crypto.randomUUID(),name:f.name,size:f.size,text:r.text.slice(0,3e6),imgs:r.imgs.slice(0,12),digest:null};if(!rec.text.trim()&&!rec.imgs.length){E.textContent+=f.name+': nothing readable. ';continue}lib.recs.push(rec);try{await tx('readwrite',s=>s.put(rec))}catch(e){E.textContent+='Could not save '+f.name+' (storage full or blocked). '}libDraw()}catch(e){E.textContent+=f.name+': could not read. '}}$('#lst').textContent='Done. Press “Study new files” so the AI learns them.'}
+$('#ld').onclick=()=>$('#li').click();$('#ld').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#li').click()}};$('#li').onchange=e=>libAdd(e.target.files);
+$('#ld').ondragover=e=>{e.preventDefault();$('#ld').classList.add('over')};$('#ld').ondragleave=()=>$('#ld').classList.remove('over');$('#ld').ondrop=e=>{e.preventDefault();$('#ld').classList.remove('over');libAdd(e.dataTransfer.files)};
+$('#flist').onclick=async e=>{const id=e.target.dataset.del;if(!id)return;lib.recs=lib.recs.filter(r=>r.id!==id);try{await tx('readwrite',s=>s.delete(id))}catch(x){}libDraw()};
+let cf=0;$('#lclr').onclick=async e=>{if(!cf){cf=1;e.target.textContent='Tap again to confirm';setTimeout(()=>{cf=0;e.target.textContent='Remove everything'},4000);return}cf=0;e.target.textContent='Remove everything';lib.recs=[];try{await tx('readwrite',s=>s.clear())}catch(x){}libDraw()};
+$('#study').onclick=async()=>{
+ const E=$('#lerr');E.textContent='';const todo=lib.recs.filter(r=>!r.digest).slice(0,25);if(!todo.length){E.textContent=lib.recs.length?'Everything is already studied.':'Add files first.';return}
+ let k=0;
+ for(const r of todo){
+  $('#lst').textContent=`Studying ${++k} of ${todo.length}: ${r.name}`;
+  try{
+   const parts = [{ text: `Study this material and summarise it for later exam writing. JSON format required: {"subject":"","topics":["max 8"],"keyFacts":["max 10 short"],"formulas":["max 6"]}\n`+r.text.slice(0,9000) }];
+   for(const img of r.imgs.slice(0,4)) parts.push(await fileToGenerativePart(img));
+   const text = await callGroq(parts, true);
+   r.digest = JSON.parse(text);
+   await tx('readwrite',s=>s.put(r));libDraw();
+  }catch(e){E.textContent='Failed on '+r.name+': '+(e.message||'error');break}
+ }
+ $('#lst').textContent=lib.recs.some(r=>!r.digest)?'Press “Study new files” again to continue.':'All studied. Ready for an exam paper.';
+};
+/* ---- exam paper ---- */
+$('#pg2').onclick=async()=>{
+ const E=$('#perr'),O=$('#pout');E.textContent='';if(!lib.recs.length){E.textContent='Add material to the library first.';return}
+ const focus=$('#pf').value.trim(),n=[+$('#nm').value,+$('#nw').value,+$('#nd').value],b=$('#pg2');b.disabled=true;$('#pl').classList.add('on');O.innerHTML='';
+ try{
+  const ws=focus.toLowerCase().split(/\W+/).filter(w=>w.length>3),top=[];
+  lib.recs.forEach(rc=>{for(let i=0;i<rc.text.length;i+=1500){const t=rc.text.slice(i,i+1500),l=t.toLowerCase(),s=ws.length?ws.reduce((a,w)=>a+l.split(w).length-1,0):Math.random();if(s>0){top.push([s,t]);if(top.length>8){top.sort((a,b)=>b[0]-a[0]);top.length=8}}}});
+  const dg=lib.recs.filter(r=>r.digest).map(r=>r.name+': '+JSON.stringify(r.digest)).join('\n').slice(0,9000);
+  const parts=[{ text: `Write an exam paper from the student's saved study material. ${focus?'Focus: '+focus+'. ':''}Include ${n[0]} multiple-choice questions, ${n[1]} written questions that need explanations, and ${n[2]} drawing questions (diagrams, graphs, constructions with ruler, compass or protractor, or labelled sketches) suited to the subject. JSON format required: {"title":"","mcq":[{"q":"","options":["","","",""],"answer":0,"why":""}],"written":[{"q":"","marks":3,"model":"model answer"}],"drawing":[{"q":"","marks":4,"guide":"what a correct drawing shows"}]}`+profLine()+'\nSTUDY NOTES:\n'+dg+'\nEXTRACTS:\n'+top.map(x=>x[1]).join('\n---\n').slice(0,9000) }];
+  for(const img of lib.recs.flatMap(r=>r.imgs).slice(0,3)) parts.push(await fileToGenerativePart(img));
+  const text = await callGroq(parts, true);
+  renderPaper(JSON.parse(text),O);
+ }catch(e){E.textContent=e.message||'Something went wrong.'}finally{b.disabled=false;$('#pl').classList.remove('on')}
+};
+function renderPaper(r,O){let sc=0,done=0;const M=r.mcq||[],D=r.drawing||[],qh=q=>`<div class="q" style="font-size:18px">${esc(q)}</div>`;
+ O.innerHTML=`<h2 style="margin-top:0">${esc(r.title||'Exam paper')}</h2><h3>Section A: Multiple choice</h3>`+M.map((q,i)=>`<div class="card mq"><span class="tag">A${i+1}</span>${qh(q.q)}${q.options.map((o,k)=>`<button class="opt" data-q="${i}" data-k="${k}">${esc(o)}</button>`).join('')}<div class="why"></div></div>`).join('')+`<div class="tag" id="msc"></div><h3>Section B: Written</h3>`+(r.written||[]).map((q,i)=>`<div class="card"><span class="tag">B${i+1} · ${esc(q.marks)} marks</span>${qh(q.q)}<textarea placeholder="Write your answer…"></textarea><button class="btn ghost ma">Show model answer</button><div class="why"><b>Model answer:</b> ${esc(q.model)}</div></div>`).join('')+`<h3>Section C: Drawing</h3>`+D.map((q,i)=>`<div class="card dq"><span class="tag">C${i+1} · ${esc(q.marks)} marks</span>${qh(q.q)}<div class="board"></div><button class="btn chk">Check my drawing</button> <button class="btn ghost ma">What it should show</button><div class="why"><b>Should show:</b> ${esc(q.guide)}</div><div class="fb why"></div></div>`).join('');
+ O.querySelectorAll('.board').forEach(mkBoard);
+ O.onclick=async e=>{const t=e.target;
+  if(t.classList.contains('opt')){const card=t.closest('.mq'),q=M[+t.dataset.q],ok=+t.dataset.k===q.answer;card.querySelectorAll('.opt').forEach(x=>x.disabled=true);t.classList.add(ok?'good':'bad');if(!ok)card.querySelectorAll('.opt')[q.answer].classList.add('good');const w=$('.why',card);w.textContent=(ok?'Correct. ':'Not quite. ')+q.why;w.classList.add('on');if(ok)sc++;done++;$('#msc').textContent=`Score: ${sc} / ${done} answered`}
+  if(t.classList.contains('ma'))t.nextElementSibling.classList.toggle('on');
+  if(t.classList.contains('chk')){const card=t.closest('.dq'),q=D[[...O.querySelectorAll('.dq')].indexOf(card)],fb=$('.fb',card);fb.textContent='Checking…';fb.classList.add('on');const tmp=document.createElement('canvas');tmp.width=800;tmp.height=480;const g=tmp.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,800,480);g.drawImage($('canvas',card),0,0);const blob=await new Promise(res=>tmp.toBlob(res,'image/png'));
+   try{
+    const part = await fileToGenerativePart(new File([blob], 'drawing.png', {type: 'image/png'}));
+    const text = await callGroq([
+      { text: `A student drew an answer to: "${q.q}". A correct drawing shows: ${q.guide}. Look at the attached drawing and give brief marking feedback out of ${q.marks} marks: what is right and what is missing.` },
+      part
+    ], false);
+    fb.textContent = text;
+   }catch(x){fb.textContent='Could not check the drawing. '+(x.message||'')}}}}
+/* ---- drawing board ---- */
+function mkBoard(h){
+ h.innerHTML=`<div class="tb">${[['pen','Pen'],['eraser','Eraser'],['ruler','Ruler'],['compass','Compass'],['rect','Box'],['ellipse','Oval'],['text','Text']].map(([t,l])=>`<button data-tool="${t}" class="${t==='pen'?'on':''}">${l}</button>`).join('')}<button data-a="proto">Protractor</button><button data-a="grid">Grid</button><button data-a="undo">Undo</button><button data-a="clear">Clear</button><input type="color" value="#2f6bff" aria-label="Colour"><input type="range" min="1" max="16" value="3" aria-label="Size"><input type="text" class="ti" placeholder="Label, then tap canvas" hidden><input type="range" class="rot" min="0" max="360" value="0" aria-label="Rotate protractor" hidden></div><div class="cv grid"><canvas width="800" height="480"></canvas><canvas class="pv" width="800" height="480"></canvas><div class="proto" hidden></div></div><div class="tag rd">Ruler shows length in cm, Compass shows radius.</div>`;
+ const [cv,pv]=h.querySelectorAll('canvas'),c=cv.getContext('2d'),p=pv.getContext('2d'),rd=$('.rd',h),col=$('input[type=color]',h),sz=$('input[type=range]',h),rot=$('.rot',h),ti=$('.ti',h),box=$('.cv',h),pr=$('.proto',h);let tool='pen',st=[],a=null;
+ const pos=e=>{const r=pv.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*480/r.height]},cm=d=>(d*pv.getBoundingClientRect().width/800/37.8).toFixed(1);
+ const shape=(g,t,[x0,y0],[x1,y1])=>{g.strokeStyle=g.fillStyle=col.value;g.lineWidth=sz.value;g.lineCap='round';g.beginPath();const d=Math.hypot(x1-x0,y1-y0);
+  if(t==='ruler'){g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();rd.textContent=`Length ${cm(d)} cm · angle ${Math.round(Math.atan2(y0-y1,x1-x0)*180/Math.PI)}°`}
+  else if(t==='compass'){g.arc(x0,y0,d,0,7);g.stroke();g.beginPath();g.arc(x0,y0,3,0,7);g.fill();rd.textContent=`Radius ${cm(d)} cm`}
+  else if(t==='rect')g.strokeRect(x0,y0,x1-x0,y1-y0);
+  else if(t==='ellipse'){g.ellipse((x0+x1)/2,(y0+y1)/2,Math.abs(x1-x0)/2,Math.abs(y1-y0)/2,0,0,7);g.stroke()}};
+ const snap=()=>{st.push(c.getImageData(0,0,800,480));if(st.length>15)st.shift()};
+ pv.onpointerdown=e=>{pv.setPointerCapture(e.pointerId);a=pos(e);snap();if(tool==='text'){if(ti.value){c.fillStyle=col.value;c.font=`${12+ +sz.value*2}px Inter,sans-serif`;c.fillText(ti.value,a[0],a[1])}a=null}};
+ pv.onpointermove=e=>{if(!a)return;const b=pos(e);if(tool==='pen'||tool==='eraser'){c.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';c.strokeStyle=col.value;c.lineWidth=tool==='eraser'?sz.value*4:sz.value;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.globalCompositeOperation='source-over';a=b}else{p.clearRect(0,0,800,480);shape(p,tool,a,b)}};
+ pv.onpointerup=e=>{if(!a)return;if(tool!=='pen'&&tool!=='eraser'){p.clearRect(0,0,800,480);shape(c,tool,a,pos(e))}a=null};
+ h.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tool){tool=b.dataset.tool;h.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x===b));ti.hidden=tool!=='text';return}
+  const k=b.dataset.a;if(k==='undo'&&st.length)c.putImageData(st.pop(),0,0);if(k==='clear'){snap();c.clearRect(0,0,800,480)}if(k==='grid')box.classList.toggle('grid');if(k==='proto'){pr.hidden=!pr.hidden;rot.hidden=pr.hidden}};
+ let s='<path d="M-150 0A150 150 0 0 1 150 0Z" fill="rgba(80,120,255,.14)" stroke="currentColor"/>';for(let d=0;d<=180;d+=5){const q=d%10?10:18,t=d*Math.PI/180,x=Math.cos(t),y=-Math.sin(t);s+=`<line x1="${150*x}" y1="${150*y}" x2="${(150-q)*x}" y2="${(150-q)*y}" stroke="currentColor"/>`;if(d%30===0)s+=`<text x="${116*x}" y="${116*y+4}" font-size="11" text-anchor="middle" fill="currentColor">${d}</text>`}
+ pr.innerHTML=`<svg viewBox="-160 -160 320 170" width="320" height="170">${s}<circle r="3" fill="currentColor"/></svg>`;
+ rot.oninput=()=>pr.style.transform=`rotate(${rot.value}deg)`;
+ pr.onpointerdown=e=>{pr.setPointerCapture(e.pointerId);const ox=e.clientX-pr.offsetLeft,oy=e.clientY-pr.offsetTop;pr.onpointermove=m=>{pr.style.left=m.clientX-ox+'px';pr.style.top=m.clientY-oy+'px'};pr.onpointerup=()=>pr.onpointermove=null};
+}
+/* ---- question paper ---- */
+RUN.qp=async(sec,st)=>{
+ const r=await ask(sec,st,'This is an exam or question paper. List EVERY question in order, with sub-questions (3a, 3b) as separate items. JSON format required: {"title":"","subject":"","questions":[{"n":"1","type":"mcq or written or calculation or drawing","marks":2,"topic":"","text":"full question text","options":["only for mcq"],"correct":0,"answer":"short correct answer or working"}]} correct is the option index for mcq only. Keep answers short.');
+ if(!r||!r.questions?.length)return;
+ const O=$('.out',sec),Q=r.questions,types=[...new Set(Q.map(q=>q.type))],tm=Q.reduce((a,q)=>a+(+q.marks||0),0);
+ O.innerHTML=`<h2 style="margin-top:0">${esc(r.title||'Question paper')}</h2><p class="lead">${Q.length} questions${tm?' · '+tm+' marks':''}${r.subject?' · '+esc(r.subject):''}</p><div class="topics"><button class="topic on" data-f="all">All</button>${types.map(t=>`<button class="topic" data-f="${esc(t)}">${esc(t)} (${Q.filter(q=>q.type===t).length})</button>`).join('')}</div><div class="bar"><i></i></div><div class="tag" id="qpp"></div>`+Q.map(q=>`<div class="card qc" data-t="${esc(q.type)}"><span class="tag">Q${esc(q.n)} · ${esc(q.type)}${q.marks?' · '+esc(q.marks)+' marks':''}${q.topic?' · '+esc(q.topic):''}</span><div class="q" style="font-size:18px">${esc(q.text)}</div>${q.type==='mcq'&&q.options?.length?q.options.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join(''):q.type==='drawing'?'<div class="board"></div>':'<textarea placeholder="Your answer…"></textarea>'}<div class="row"><button class="btn ghost ma">Show answer</button><button class="btn ghost ex">Explain it</button><label><input type="checkbox" class="dn"> Done</label></div><div class="why"><b>Answer:</b> ${esc(q.answer||'Not available')}</div></div>`).join('');
+ O.querySelectorAll('.board').forEach(mkBoard);
+ const up=()=>{const d=O.querySelectorAll('.dn:checked').length;$('.bar i',O).style.width=d/Q.length*100+'%';$('#qpp',O).textContent=`${d} of ${Q.length} done`};up();
+ O.onchange=e=>{if(e.target.classList.contains('dn'))up()};
+ O.onclick=e=>{const t=e.target,card=t.closest('.qc');
+  if(t.dataset.f){O.querySelectorAll('.topic').forEach(x=>x.classList.toggle('on',x===t));O.querySelectorAll('.qc').forEach(c=>c.style.display=t.dataset.f==='all'||c.dataset.t===t.dataset.f?'':'none')}
+  if(!card)return;const q=Q[[...O.querySelectorAll('.qc')].indexOf(card)];
+  if(t.classList.contains('opt')){card.querySelectorAll('.opt').forEach(x=>x.disabled=true);if(q.correct!=null){const ok=+t.dataset.k===q.correct;t.classList.add(ok?'good':'bad');if(!ok)card.querySelectorAll('.opt')[q.correct]?.classList.add('good')}card.querySelector('.why').classList.add('on')}
+  if(t.classList.contains('ma'))card.querySelector('.why').classList.toggle('on');
+  if(t.classList.contains('ex')){$('#eq').value=q.text+(q.options?'\n'+q.options.join(' / '):'');document.querySelector('[data-t=explain]').click();RUN.explain($('#explain'),store.explain)}}
+};
+/* ---- XP and streak ---- */
+let xp={xp:0,streak:0,last:''};try{xp=Object.assign(xp,JSON.parse(localStorage.getItem('sl_xp')||'{}'))}catch(e){}
+const dayKey=d=>d.toISOString().slice(0,10),xpDraw=()=>$('#xp').textContent=`${xp.xp} XP · ${xp.streak} day streak`;
+function award(n){const t=dayKey(new Date()),y=dayKey(new Date(Date.now()-864e5));if(xp.last!==t){xp.streak=xp.last===y?xp.streak+1:1;xp.last=t}xp.xp+=n;try{localStorage.setItem('sl_xp',JSON.stringify(xp))}catch(e){}xpDraw()}
+xpDraw();document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('opt')&&e.target.classList.contains('good'))award(10)});
+/* ---- focus timer ---- */
+let tmode='Focus',left=1500,run=null;const TL={Focus:1500,Break:300};
+const beep=()=>{try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=660;o.start();o.stop(a.currentTime+.4)}catch(e){}};
+function tDraw(){$('#tt').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('#tr').style.strokeDashoffset=94.2*(1-left/TL[tmode]);$('#tl').textContent=tmode}
+$('#ts').onclick=()=>{if(run){clearInterval(run);run=null;$('#ts').textContent='Start';return}$('#ts').textContent='Pause';run=setInterval(()=>{if(--left<=0){beep();if(tmode==='Focus')award(25);tmode=tmode==='Focus'?'Break':'Focus';left=TL[tmode]}tDraw()},1000)};
+$('#tx').onclick=()=>{clearInterval(run);run=null;tmode='Focus';left=1500;$('#ts').textContent='Start';tDraw()};tDraw();
+/* ---- notes PDF ---- */
+async function dlNotes(){const r=window.lastNotes;if(!r)return;try{const {jsPDF}=window.jspdf,d=new jsPDF();let y=20;const cl=t=>String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[^\x20-\x7E\n]/g,' ');
+ const ln=(t,s,b)=>{d.setFontSize(s);d.setFont('helvetica',b?'bold':'normal');for(const l of d.splitTextToSize(cl(t),180)){if(y>280){d.addPage();y=20}d.text(l,15,y);y+=s*.5+1.5}};
+ ln('Study notes',18,1);y+=3;ln('Key points',14,1);(r.points||[]).forEach(p=>ln('- '+p,11));y+=4;if(r.formulas&&r.formulas.length){ln('Formulas',14,1);r.formulas.forEach(f=>{ln(f.name+': '+f.formula,11,1);ln(f.use,10)});y+=4}if(r.memorize&&r.memorize.length){ln('Remember',14,1);r.memorize.forEach(m=>ln(m.front+' = '+m.back,11))}
+ d.save('study-notes.pdf')}catch(e){}}
+</script></body></html>
